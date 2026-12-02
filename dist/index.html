@@ -7,12 +7,13 @@
   <meta name="description" content="Последвай искрата в Moss & Spark — атмосферна платформена игра с три горски свята, двойни скокове и скрити кристали.">
   <title>Moss & Spark — Следвай искрата</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=1.0.2">
   <script src="./vendor/phaser.min.js"></script>
 </head>
 <body>
   <main id="app" aria-label="Moss and Spark — платформена игра">
     <div id="game" aria-label="Игрално поле"></div>
+    <div id="night-veil" aria-hidden="true"></div>
     <div class="vignette" aria-hidden="true"></div>
     <header class="topbar">
       <a class="brand" href="./" aria-label="Moss and Spark — начало"><svg viewBox="0 0 34 46" aria-hidden="true"><path d="M17 1C19 12 33 16 32 28C32 39 23 45 16 44C5 43 1 36 2 28C2 18 11 15 17 1Z" fill="#edc77b"/><path d="M17 18C17 25 25 26 24 33C24 39 19 41 16 41C10 40 8 37 9 32C10 26 14 26 17 18Z" fill="#23454a"/><path d="M16 28L17 39" stroke="#edc77b" stroke-width="2" stroke-linecap="round"/></svg><span>moss <i>&</i> spark<small>ГОРСКО ПРИКЛЮЧЕНИЕ</small></span></a>
@@ -34,6 +35,6 @@
     <div id="loading" class="loading"><span class="loading-spark">✦</span><span>Гората се събужда…</span></div>
     <noscript>Включи JavaScript, за да играеш Moss & Spark.</noscript>
   </main>
-  <script type="module" src="./game.js?v=1.0.1"></script>
+  <script type="module" src="./game.js?v=1.0.2"></script>
 </body>
 </html>

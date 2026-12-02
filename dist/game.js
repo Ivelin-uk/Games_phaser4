@@ -113,6 +113,8 @@ class ForestScene extends Phaser.Scene {
     addPortal(this,this.level.goal.x,this.level.goal.y);
     this.portalHit=this.add.rectangle(this.level.goal.x,this.level.goal.y-12,80,115,0xffffff,0);this.physics.add.existing(this.portalHit,true);
     this.player=this.physics.add.sprite(this.level.spawn.x,this.level.spawn.y,'hero').setDepth(30);
+    this.lightSource=this.player;
+    this.lightPoint={x:0,y:0};
     this.player.setSize(28,42).setOffset(18,30).setMaxVelocity(720,1000);this.player.body.setCollideWorldBounds(false);
     this.physics.add.collider(this.player,this.grounds);
     this.movers.forEach(p=>this.physics.add.collider(this.player,p));
@@ -133,10 +135,27 @@ class ForestScene extends Phaser.Scene {
       addPlatformArt(this,{x:heroX-100,y:heroY+36,w:275,h:75,kind:'ledge'},'intro');
       addDecoration(this,{x:heroX+100,y:heroY+36,type:'pillar'});
       const spirit=this.add.image(heroX,heroY,'hero').setDepth(30).setScale(1.2);
+      this.lightSource=spirit;
       this.tweens.add({targets:spirit,y:heroY-6,angle:2,duration:1900,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
       for(let i=0;i<5;i++){const f=this.add.image(heroX+80+i*50,heroY-88-Math.sin(i*.65)*80,'gem').setScale(.6).setAlpha(.8).setDepth(20);this.tweens.add({targets:f,y:f.y-15,duration:1400+i*170,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});}
     } else {this.physics.resume();notify(this.level.subtitle);}
+    // Sample the final camera transform after rendering, including follow and shake.
+    const syncLight=()=>this.syncLight();
+    this.game.events.on('postrender',syncLight);
+    this.events.once('shutdown',()=>this.game.events.off('postrender',syncLight));
     $('loading').classList.add('loaded');setTimeout(()=>$('loading').classList.add('hidden'),600);updateHUD();
+  }
+  syncLight(){
+    const veil=$('night-veil');
+    if(!veil||!this.lightSource)return;
+    const canvasBounds=this.game.canvas.getBoundingClientRect();
+    const appBounds=$('app').getBoundingClientRect();
+    const scaleX=canvasBounds.width/this.scale.gameSize.width;
+    const scaleY=canvasBounds.height/this.scale.gameSize.height;
+    const point=this.cameras.main.matrixCombined.transformPoint(this.lightSource.x,this.lightSource.y,this.lightPoint);
+    veil.style.setProperty('--light-x',`${canvasBounds.left-appBounds.left+point.x*scaleX}px`);
+    veil.style.setProperty('--light-y',`${canvasBounds.top-appBounds.top+point.y*scaleY}px`);
+    veil.style.setProperty('--light-radius',`${300*Math.min(scaleX,scaleY)}px`);
   }
   collect(gem){if(state.mode!=='playing'||!gem.active)return;const{x,y}=gem;gem.disableBody(true,true);state.total++;updateHUD();audio.play('gem');this.burst(x,y,0xedc77b,9);}
   burst(x,y,color=0xedc77b,count=10){
