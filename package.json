@@ -1,0 +1,8 @@
+{
+  "name": "moss-and-spark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A dreamy Bulgarian platform game built with Phaser 4.2.1",
+  "scripts": { "dev": "python3 -m http.server 5173 --directory dist", "check": "node --check dist/game.js && node --check dist/art.js && node --check dist/levels.js" }
+}
