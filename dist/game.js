@@ -178,7 +178,7 @@ class ForestScene extends Phaser.Scene {
     this.player.setFlipX(this.facing<0).setAngle(grounded?Math.sin(time*.015)*Math.min(Math.abs(body.velocity.x)/150,1)*2:Phaser.Math.Clamp(body.velocity.x/130,-4,4));
     if(this.player.x<17)this.player.setX(17);if(this.player.x>this.level.width-20)this.player.setX(this.level.width-20);
     if(this.player.y>1040)this.hurt();
-    this.enemyGroup.children.iterate(enemy=>{if(!enemy.active)return;const r=enemy.getData('route');if(enemy.x>=r.max)enemy.setVelocityX(-r.speed);if(enemy.x<=r.min)enemy.setVelocityX(r.speed);enemy.setFlipX(enemy.body.velocity.x<0);});
+    this.enemyGroup.getChildren().forEach(enemy=>{if(!enemy.active)return;const r=enemy.getData('route');if(enemy.x>=r.max)enemy.setVelocityX(-r.speed);if(enemy.x<=r.min)enemy.setVelocityX(r.speed);enemy.setFlipX(enemy.body.velocity.x<0);});
     this.movers.forEach(p=>{if(p.x>p.base+p.range)p.body.setVelocityX(-p.speed);if(p.x<p.base)p.body.setVelocityX(p.speed);p.art.x=p.x-p.w/2-4;});
     this.lanterns.forEach(l=>{if(l.index<=this.checkpointIndex||Math.abs(this.player.x-l.x)>40||Math.abs(this.player.y-l.y)>80)return;this.checkpointIndex=l.index;this.checkpoint={x:l.x,y:l.y-7};l.flame.setFillStyle(0xf5d58c);l.light.setAlpha(1).setScale(2.2);this.burst(l.x+11,l.y-5);audio.play('checkpoint');notify('Фенерът е запален · контролна точка');});
     if(this.levelIndex===0){
@@ -189,7 +189,7 @@ class ForestScene extends Phaser.Scene {
 }
 
 const viewportWidth = () => Math.round(innerWidth / innerHeight * 900);
-const game = new Phaser.Game({type:Phaser.AUTO,parent:'game',width:viewportWidth(),height:900,backgroundColor:'#173e43',antialias:true,roundPixels:false,physics:{default:'arcade',arcade:{gravity:{y:1500},debug:false}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[ForestScene],input:{activePointers:4},render:{powerPreference:'high-performance'}});
+const game = new Phaser.Game({type:Phaser.AUTO,parent:'game',width:viewportWidth(),height:900,backgroundColor:'#173e43',antialias:true,roundPixels:false,audio:{noAudio:true},physics:{default:'arcade',arcade:{gravity:{y:1500},debug:false}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[ForestScene],input:{activePointers:4},render:{powerPreference:'high-performance'}});
 window.addEventListener('resize',()=>game.scale.setGameSize(viewportWidth(),900));
 window.addEventListener('error',event=>{if(state.mode==='intro'&&!$('loading').classList.contains('loaded')){$('loading').innerHTML='<span>Играта не успя да зареди. Презареди страницата, за да опиташ отново.</span>';}});
 $('start-button').addEventListener('click',startGame);

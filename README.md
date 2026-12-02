@@ -33,3 +33,7 @@ python3 -m http.server 5173 --directory dist
 - `dist/vendor/phaser.min.js`: Phaser 4.2.1 (MIT)
 
 Официална библиотека: https://phaser.io/download/phaser4
+
+## Проверки
+
+`npm run check` проверява синтаксиса. `npm test` изпълнява игровия update с действителната Group имплементация от включения Phaser 4.2.1 и проверява движение, скок, патрулиране на противниците и пауза.
