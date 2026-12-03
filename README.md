@@ -43,6 +43,7 @@ npm run server:start
 - `dist/games/neon-snake/`: Neon Snake
 - `dist/games/orbit-breaker/`: Orbit Breaker
 - `dist/games/ufo-patrol/`: UFO Patrol — събиране на искри и избягване на астероиди
+- `dist/games/tidy-bot/`: Tidy Bot — самостоятелна игра за почистване с 60-секундна смяна
 - `dist/games/online-chess/`: онлайн шах, приятели, предизвикателства и чат
 - `dist/vendor/phaser.min.js`: споделена библиотека Phaser 4.2.1 (MIT)
 - `supabase/schema.sql`: таблици, RLS правила и функции за онлайн режима

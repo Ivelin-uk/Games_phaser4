@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1118">
+  <meta name="description" content="Tidy Bot — почисти залата за една минута. Събирай боклука, избягвай разливите и вземи рекорд. Играта е за един играч.">
+  <title>Tidy Bot · Почистване</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+    :root{color-scheme:dark;--bg:#0b1118;--panel:#111d27;--cream:#edf0e7;--sky:#9fd6e8;--muted:#97a9ad;--line:#24373e;font-family:'DM Sans',system-ui,sans-serif;color:var(--cream);background:var(--bg)}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:radial-gradient(ellipse at 50% 40%,#16303a 0%,#0b1118 66%)}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--sky);outline-offset:5px}a{color:inherit;text-decoration:none}.hidden{display:none!important}
+    .page{height:100dvh;display:flex;flex-direction:column;padding:0 28px}.topbar{width:min(1120px,100%);margin:0 auto;min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px}.home{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:#b9c9c8;border:1px solid var(--line);border-radius:100px;padding:10px 15px;background:#101b22}.home:hover{color:var(--cream);border-color:#5b8a9a}.home svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}.top-note{font-size:14px;color:var(--muted)}.top-note span{color:var(--sky)}
+    .layout{width:min(940px,100%);margin:auto;display:grid;grid-template-columns:230px minmax(0,600px);align-items:center;justify-content:center;gap:40px;padding-bottom:24px}.sidebar{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.eyebrow{font-size:14px;color:var(--sky);letter-spacing:2px;font-weight:600}h1{font-size:54px;line-height:.98;font-weight:500;letter-spacing:-3px;margin:12px 0 0}h1 span{display:block;color:var(--sky)}.tagline{font-size:16px;line-height:1.6;color:var(--muted);margin:16px 0 0;max-width:230px}.scores{display:flex;flex-wrap:wrap;gap:24px}.score-label{display:block;font-size:14px;color:var(--muted);margin-bottom:5px}.score-value{font-size:36px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}.best .score-value{color:var(--sky)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:9px}.tool{border:1px solid #365a66;border-radius:8px;background:#132a33;color:var(--cream);padding:11px 15px;font-size:14px;min-height:42px}.tool:hover{background:#1c3b46}.tool:disabled{opacity:.4;cursor:default}.hint{font-size:14px;line-height:1.8;color:var(--muted)}kbd{display:inline-block;font:12px 'DM Sans',sans-serif;padding:0 5px;line-height:22px;border:1px solid #3b5055;border-bottom-width:2px;border-radius:4px;color:#c9d9cf;margin-right:2px}.hint p{margin:0 0 9px}.hint strong{font-weight:500;color:#d2dfd4}
+    .board-column{width:min(100%,calc(100dvh - 130px));justify-self:center}.board{position:relative;width:100%;aspect-ratio:760/560;border:1px solid #2d4f5a;border-radius:23px;background:#0d1620;box-shadow:0 30px 110px #0007,0 0 70px #9fd6e808;overflow:hidden;touch-action:none}.board canvas{display:block;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:#081318aa;backdrop-filter:blur(5px);padding:24px}.overlay-card{width:min(330px,100%);text-align:center}.symbol{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 20px;border:1px solid #6fb3c775;border-radius:22px;background:#16333d;color:var(--sky);font-size:32px;box-shadow:0 0 45px #9fd6e80d}.overlay h2{font-size:36px;line-height:1.08;letter-spacing:-1.3px;font-weight:500;margin:0 0 14px}.overlay p{font-size:16px;color:#b5ccd3;line-height:1.6;margin:0 0 22px}.primary{border:0;border-radius:9px;background:var(--sky);color:#10262d;font-size:16px;font-weight:700;min-height:49px;padding:13px 25px;min-width:170px}.primary:hover{background:#c3e9f5}.overlay .secondary{display:block;background:none;border:0;color:#c0d0d6;font-size:14px;padding:13px;margin:8px auto 0}.board-footer{display:flex;justify-content:space-between;gap:10px;padding:14px 5px 0;color:#7f9ca5;font-size:14px}.board-footer span:last-child{color:#a7d0dc}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    @media(pointer:coarse){.keyboard-only{display:none}.sidebar{gap:20px}.hint{display:none}}
+    @media(max-width:760px){.page{padding:0 18px}.topbar{min-height:64px}.layout{display:flex;flex-direction:column;width:min(520px,100%);gap:17px;padding-bottom:12px;margin:auto}.sidebar{display:grid;grid-template-columns:1fr auto;width:100%;gap:12px;align-items:center}.eyebrow,.tagline,.hint{display:none}h1{font-size:29px;letter-spacing:-1.3px;margin:0;line-height:1}h1 span{display:inline}.scores{gap:22px}.score-value{font-size:25px}.score-label{font-size:14px;margin-bottom:3px}.toolbar{grid-row:2;grid-column:1}.board-column{width:min(100%,calc(100dvh - 270px))}.board{border-radius:17px}.board-footer{padding-top:10px;font-size:14px}.overlay{padding:18px}.overlay h2{font-size:30px}.overlay p{font-size:14px;margin-bottom:17px}.symbol{width:54px;height:54px;font-size:26px;margin-bottom:15px}.primary{min-height:45px;padding:11px 22px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+  <script src="../../vendor/phaser.min.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><a class="home" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Всички игри</a><div class="top-note"><span>✦</span> Игра за един играч</div></header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Резултат и управление">
+        <div class="heading"><div class="eyebrow">ЧИСТА ЗАЛА ЗА ЕДНА МИНУТА</div><h1>Tidy <span>Bot.</span></h1><p class="tagline">Събирай боклука.<br>Заобикаляй разливите.</p></div>
+        <div class="scores"><div><span class="score-label">Точки</span><strong id="score" class="score-value">0</strong></div><div><span class="score-label">Време</span><strong id="timer" class="score-value">60</strong></div><div class="best"><span class="score-label">Рекорд</span><strong id="best" class="score-value">0</strong></div></div>
+        <div class="toolbar"><button id="pause" class="tool" disabled>Пауза</button><button id="restart" class="tool">Отначало</button></div>
+        <div class="hint keyboard-only"><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> или стрелките<br><strong>за движение</strong></p><p><kbd>Space</kbd> / <kbd>Esc</kbd> пауза</p>Серия от бързи събирания умножава точките.<br>Разливите забавят робота.</div>
+      </aside>
+      <section class="board-column" aria-label="Tidy Bot">
+        <div id="board" class="board" tabindex="0" aria-label="Игрално поле. Управлявай със стрелките или W A S D, или плъзгай с пръст.">
+          <div id="overlay" class="overlay"><div class="overlay-card"><div id="symbol" class="symbol" aria-hidden="true">✦</div><h2 id="overlay-title">Време е за почистване.</h2><p id="overlay-description">Събери колкото можеш боклук за една минута.<br>Пази серията — точките растат.</p><button id="primary" class="primary" type="button">Да почистим</button><button id="secondary" class="secondary" type="button">Как се играе</button></div></div>
+        </div>
+        <div class="board-footer"><span id="streak-label">Серия: 0</span><span>✦ +10 за боклук</span></div>
+      </section>
+    </div>
+    <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="./tidy.js"></script>
+</body>
+</html>

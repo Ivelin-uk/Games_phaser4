@@ -10,7 +10,7 @@
     "frontend:build": "npm --prefix frontend run build",
     "server:compile": "mkdir -p server/target/classes && javac -d server/target/classes $(find server/src -name '*.java')",
     "server:start": "npm run server:compile && java -cp server/target/classes com.playroom.PlayroomServer",
-    "check": "node --check dist/games/moss-and-spark/game.js && node --check dist/games/moss-and-spark/art.js && node --check dist/games/moss-and-spark/levels.js && node --check dist/hub.js && node --check dist/games/neon-snake/snake.js && node --check dist/games/orbit-breaker/breakout.js && node --check dist/games/ufo-patrol/ufo.js && node --check dist/games/online-chess/online.js && node --check dist/games/online-chess/online-config.js",
+    "check": "node --check dist/games/moss-and-spark/game.js && node --check dist/games/moss-and-spark/art.js && node --check dist/games/moss-and-spark/levels.js && node --check dist/hub.js && node --check dist/games/neon-snake/snake.js && node --check dist/games/orbit-breaker/breakout.js && node --check dist/games/ufo-patrol/ufo.js && node --check dist/games/online-chess/online.js && node --check dist/games/online-chess/online-config.js && node --check dist/games/tidy-bot/tidy.js",
     "test": "node tests/game-smoke.mjs"
   }
 }

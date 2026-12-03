@@ -19,7 +19,8 @@ const games: Game[] = [
   { title: 'Neon Snake', category: 'Змия', categoryKey: 'snake', description: 'Събирай искри и надминвай рекорда си.', meta: 'Безкрайна', href: '/games/neon-snake/', accent: '#b3d4f1' },
   { title: 'Orbit Breaker', category: 'Разбиване', categoryKey: 'breaker', description: 'Разбий орбиталните блокове.', meta: '3 сектора', href: '/games/orbit-breaker/', accent: '#f3b4a3' },
   { title: 'UFO Patrol', category: 'Патрул', categoryKey: 'patrol', description: 'Избягвай астероиди и събирай искри.', meta: '60 секунди', href: '/games/ufo-patrol/', accent: '#e9c987' },
-  { title: 'Playroom Chess', category: 'Стратегия', categoryKey: 'strategy', description: 'Онлайн шах с профил и приятели.', meta: '1 срещу 1', href: '/games/online-chess/', accent: '#d7c49a' }
+  { title: 'Playroom Chess', category: 'Стратегия', categoryKey: 'strategy', description: 'Онлайн шах с профил и приятели.', meta: '1 срещу 1', href: '/games/online-chess/', accent: '#d7c49a' },
+  { title: 'Tidy Bot', category: 'Почистване', categoryKey: 'cleanup', description: 'Почисти залата, докато часовникът тика.', meta: '60 секунди', href: '/games/tidy-bot/', accent: '#9fd6e8' }
 ];
 
 function App() {
@@ -100,7 +101,7 @@ function App() {
             <div className="filters" role="group" aria-label="Филтър по категория">
               {[
                 ['all', 'Всички'], ['platform', 'Платформена'], ['snake', 'Змия'],
-                ['breaker', 'Разбиване'], ['patrol', 'Патрул'], ['strategy', 'Стратегия']
+                ['breaker', 'Разбиване'], ['patrol', 'Патрул'], ['strategy', 'Стратегия'], ['cleanup', 'Почистване']
               ].map(([key, label]) => (
                 <button key={key} className={filter === key ? 'active' : ''} type="button" onClick={() => setFilter(key)}>{label}</button>
               ))}
