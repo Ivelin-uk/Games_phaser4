@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1118">
+  <meta name="description" content="Играй онлайн шах с приятели в Playroom. Изпрати предизвикателство, разговаряй и следи активността.">
+  <title>Playroom Online — Играй с приятели</title>
+  <link rel="icon" type="image/svg+xml" href="./hub-icon.svg">
+  <link rel="stylesheet" href="./online.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="../../index.html" aria-label="Към Playroom"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="13" height="13" rx="4" fill="#a8e7c7"/><rect x="18" y="1" width="13" height="13" rx="4" fill="#e9c987"/><rect x="1" y="18" width="13" height="13" rx="4" fill="#f3a5a0"/><rect x="18" y="18" width="13" height="13" rx="7" fill="#a8bded"/></svg><span>playroom<span class="brand-dot">.</span></span><small>ONLINE</small></a>
+      <div class="topbar-right"><a class="back-link" href="../../index.html">← Всички игри</a><div id="account-controls" class="account-controls hidden"><span id="account-handle"></span><button id="signout-button" class="quiet-button" type="button">Изход</button></div></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div><span class="eyebrow">ИГРАЙ ЗАЕДНО</span><h1>Един ход.<br><span>Един приятел.</span></h1><p>Предизвикай приятел на шах, разговаряй и виж какво играят останалите.</p></div>
+        <div class="hero-mark" aria-hidden="true">♞</div>
+      </section>
+
+      <div id="connection-status" class="connection-status" role="status" aria-live="polite"></div>
+      <section id="setup-notice" class="notice setup-notice hidden" role="status">
+        <strong>Свържи своя Supabase проект</strong>
+        <p>Добави Project URL и публичния publishable/anon key в <code>online-config.js</code>, после приложи <code>supabase/schema.sql</code> и публикувай Edge Function <code>play-chess-move</code>. Не поставяй service-role ключ в сайта.</p>
+      </section>
+
+      <section id="signed-out" class="auth-card">
+        <div class="auth-icon" aria-hidden="true">♙</div>
+        <div><h2>Влез в игралната зала</h2><p>Влез с Google, създай профил и покани приятел за онлайн шах.</p></div>
+        <button id="google-login" class="primary-button" type="button"><span class="google-g" aria-hidden="true">G</span>Продължи с Google</button>
+        <p class="fine-print">Публичният ти профил показва само избраното име и потребителско име.</p>
+      </section>
+
+      <section id="signed-in" class="hidden">
+        <div class="welcome-row"><div><span class="eyebrow">ЗДРАВЕЙ</span><h2 id="welcome-name">Играч</h2></div><span class="online-badge"><i></i> В игралната зала</span></div>
+
+        <section class="games-section" aria-labelledby="games-title">
+          <div class="section-heading"><div><span class="eyebrow">ИЗБЕРИ ИГРА</span><h2 id="games-title">Онлайн игри</h2></div><span class="section-note">Още игри идват скоро</span></div>
+          <div class="online-games">
+            <article class="online-game chess-game">
+              <div class="game-symbol chess-symbol" aria-hidden="true">♞</div>
+              <div class="online-game-copy"><span class="game-label">1 СРЕЩУ 1 · НА ЖИВО</span><h3>Шах</h3><p>Предизвикай приятел. Всеки ход се проверява и синхронизира онлайн.</p></div>
+              <button id="find-chess-friend" class="primary-button" type="button">Предизвикай приятел</button>
+            </article>
+            <article class="online-game coming-game"><div class="game-symbol" aria-hidden="true">✦</div><div class="online-game-copy"><span class="game-label">ОЧАКВАЙ СКОРО</span><h3>UFO Patrol</h3><p>Космическо състезание с приятели.</p></div><span class="coming-badge">Скоро</span></article>
+            <article class="online-game coming-game"><div class="game-symbol" aria-hidden="true">⌁</div><div class="online-game-copy"><span class="game-label">ОЧАКВАЙ СКОРО</span><h3>Neon Snake</h3><p>Кой ще събере повече искри?</p></div><span class="coming-badge">Скоро</span></article>
+            <article class="online-game coming-game"><div class="game-symbol" aria-hidden="true">◈</div><div class="online-game-copy"><span class="game-label">ОЧАКВАЙ СКОРО</span><h3>Orbit Breaker</h3><p>Космическа аркада в дуел.</p></div><span class="coming-badge">Скоро</span></article>
+            <article class="online-game coming-game"><div class="game-symbol" aria-hidden="true">✧</div><div class="online-game-copy"><span class="game-label">ОЧАКВАЙ СКОРО</span><h3>Moss &amp; Spark</h3><p>Състезание през горските светове.</p></div><span class="coming-badge">Скоро</span></article>
+          </div>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel profile-panel" aria-labelledby="profile-title">
+            <div class="panel-heading"><div><span class="eyebrow">ТВОЯТ ПРОФИЛ</span><h2 id="profile-title">Играч</h2></div><span class="panel-icon" aria-hidden="true">◉</span></div>
+            <form id="profile-form" class="stack-form">
+              <label>Показвано име<input id="display-name" name="display_name" maxlength="40" required></label>
+              <label>Потребителско име<input id="handle" name="handle" maxlength="24" pattern="[a-z0-9_]{3,24}" required aria-describedby="handle-help"><small id="handle-help">3–24 знака: малки латински букви, цифри и _</small></label>
+              <button class="secondary-button" type="submit">Запази профила</button>
+            </form>
+          </section>
+
+          <section class="panel friends-panel" aria-labelledby="friends-title">
+            <div class="panel-heading"><div><span class="eyebrow">ИГРАЙ С ПОЗНАТИ</span><h2 id="friends-title">Приятели</h2></div><span class="panel-icon" aria-hidden="true">♧</span></div>
+            <form id="friend-form" class="inline-form">
+              <label class="sr-only" for="friend-handle">Потребителско име на приятел</label><input id="friend-handle" placeholder="Потребителско име" maxlength="24" required>
+              <button class="secondary-button" type="submit">Добави</button>
+            </form>
+            <h3 class="subheading">Покани към теб</h3><div id="friend-requests" class="list-box"><p class="empty-note">Няма нови покани.</p></div>
+            <h3 class="subheading">Твоите приятели</h3><div id="friend-list" class="list-box"><p class="empty-note">Добави приятел по потребителско име.</p></div>
+          </section>
+
+          <section id="challenge-panel" class="panel challenge-panel" aria-labelledby="challenge-title">
+            <div class="panel-heading"><div><span class="eyebrow">ВРЕМЕ Е ЗА ПАРТИЯ</span><h2 id="challenge-title">Шахматни покани</h2></div><span class="panel-icon" aria-hidden="true">♟</span></div>
+            <form id="challenge-form" class="inline-form">
+              <label class="sr-only" for="challenge-friend">Избери приятел</label><select id="challenge-friend" required><option value="">Избери приятел</option></select>
+              <button class="secondary-button" type="submit">Предизвикай</button>
+            </form>
+            <div id="challenge-list" class="list-box"><p class="empty-note">Предизвикай приятел, за да започнете.</p></div>
+          </section>
+
+          <section class="panel chat-panel" aria-labelledby="chat-title">
+            <div class="panel-heading"><div><span class="eyebrow">САМО ЗА ПРИЯТЕЛИ</span><h2 id="chat-title">Съобщения</h2></div><span class="panel-icon" aria-hidden="true">✉</span></div>
+            <label class="sr-only" for="chat-friend">Разговор с приятел</label><select id="chat-friend"><option value="">Избери приятел за разговор</option></select>
+            <div id="chat-messages" class="chat-messages" aria-live="polite"><p class="empty-note">Личният чат е достъпен между приети приятели.</p></div>
+            <form id="chat-form" class="inline-form chat-form">
+              <label class="sr-only" for="chat-message">Напиши съобщение</label><input id="chat-message" maxlength="2000" placeholder="Напиши съобщение…" required>
+              <button class="secondary-button" type="submit">Изпрати</button>
+            </form>
+          </section>
+
+          <section class="panel activity-panel" aria-labelledby="activity-title">
+            <div class="panel-heading"><div><span class="eyebrow">ОТ ТВОЯТА МРЕЖА</span><h2 id="activity-title">Активност</h2></div><span class="panel-icon" aria-hidden="true">✧</span></div>
+            <div id="activity-list" class="list-box"><p class="empty-note">Активността на приятелите ти ще се показва тук.</p></div>
+          </section>
+        </div>
+
+        <section id="chess-area" class="panel chess-area hidden" aria-labelledby="chess-title">
+          <div class="panel-heading"><div><span class="eyebrow">ОНЛАЙН ПАРТИЯ</span><h2 id="chess-title">Шах</h2></div><button id="close-game" class="quiet-button" type="button">Затвори дъската</button></div>
+          <p id="chess-status" class="chess-status" role="status" aria-live="polite">Зареждане на партията…</p>
+          <div class="chess-layout"><div id="chess-board" class="chess-board" role="grid" aria-label="Шахматна дъска"></div><aside class="move-panel"><h3>Ходове</h3><ol id="move-list" class="move-list"></ol><p class="fine-print">Пешка на последния ред се превръща във ферзь.</p></aside></div>
+        </section>
+      </section>
+    </main>
+    <footer><span>playroom<span class="brand-dot">.</span> online</span><span>Играй честно. Бъди добър съперник.</span></footer>
+  </div>
+  <script type="module" src="./online.js"></script>
+</body>
+</html>

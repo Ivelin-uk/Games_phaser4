@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import { LEVELS } from '../dist/levels.js';
+import { LEVELS } from '../dist/games/moss-and-spark/levels.js';
 
 // Exercise the real, pinned Phaser 4.2.1 Group implementation without needing
 // WebGL or a browser. Only its unused sprite factory and action helpers are
@@ -39,7 +39,7 @@ const context = {
     Input: { Keyboard: { JustDown(key) { const pressed = Boolean(key.justDown); key.justDown = false; return pressed; } } },
   },
 };
-const source = await readFile(new URL('../dist/game.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../dist/games/moss-and-spark/game.js', import.meta.url), 'utf8');
 vm.runInNewContext(source.replace(/^import .*$/gm, '') + '\nglobalThis.smoke = { ForestScene, state };', context);
 const { ForestScene, state } = context.smoke;
 const body = {

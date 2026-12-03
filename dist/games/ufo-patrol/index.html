@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1118">
+  <meta name="description" content="UFO Patrol — пилотирай летяща чиния, събирай звездни искри и избягвай астероидите.">
+  <title>UFO Patrol · Нощен патрул</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+    :root{color-scheme:dark;--bg:#0b1118;--panel:#111d27;--cream:#edf0e7;--mint:#a8e7c7;--gold:#e9c987;--muted:#97a9ad;--line:#24373e;font-family:'DM Sans',system-ui,sans-serif;color:var(--cream);background:var(--bg)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 68% 42%,#262333 0%,#0b1118 68%)}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:5px}a{color:inherit;text-decoration:none}.hidden{display:none!important}
+    .page{min-height:100dvh;display:flex;flex-direction:column;padding:0 28px}.topbar{width:min(1120px,100%);margin:0 auto;min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}.home{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:#b9c9c8;border:1px solid var(--line);border-radius:100px;padding:10px 15px;background:#101b22}.home:hover{color:var(--cream);border-color:#a08b5b}.home svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}.top-note{font-size:13px;color:var(--muted)}
+    .layout{width:min(1040px,100%);margin:auto;display:grid;grid-template-columns:220px minmax(0,760px);align-items:center;justify-content:center;gap:32px;padding:14px 0 30px}.sidebar{display:flex;flex-direction:column;align-items:flex-start;gap:20px}.eyebrow{font-size:12px;color:var(--gold);letter-spacing:1.8px;font-weight:600}h1{font-size:47px;line-height:.98;font-weight:500;letter-spacing:-2.5px;margin:10px 0 0}h1 span{display:block;color:var(--gold)}.tagline{font-size:14px;line-height:1.65;color:var(--muted);margin:12px 0 0;max-width:215px}
+    .scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.score-box{border:1px solid #ffffff12;background:#111b26a6;border-radius:10px;padding:10px 12px}.score-label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}.score-value{font-size:24px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}.score-best{color:var(--gold)}.lives-box{width:100%;padding:11px 12px;border:1px solid #ffffff12;border-radius:10px;background:#111b26a6;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}#lives{font-size:15px;letter-spacing:3px;color:var(--gold)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px}.tool{border:1px solid #63583c;border-radius:8px;background:#29261d;color:var(--cream);padding:9px 13px;font-size:13px;min-height:40px}.tool:hover{background:#393322}.tool:disabled{opacity:.4;cursor:default}.hint{font-size:12px;line-height:1.8;color:var(--muted)}kbd{display:inline-block;font:11px 'DM Sans',sans-serif;padding:0 5px;line-height:20px;border:1px solid #4d4939;border-bottom-width:2px;border-radius:4px;color:#d9d4c2;margin-right:2px}
+    .board-column{width:100%;max-width:760px}.board{position:relative;width:100%;aspect-ratio:19/14;border:1px solid #4c4434;border-radius:20px;background:#0d1420;box-shadow:0 30px 110px #0007,0 0 70px #e9c9870a;overflow:hidden;touch-action:none}.board canvas{display:block;width:100%;height:100%;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:#090e18b8;backdrop-filter:blur(5px);padding:20px}.overlay-card{width:min(360px,100%);text-align:center}.symbol{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 17px;border:1px solid #e9c98770;border-radius:22px;background:#2c291d;color:var(--gold);font-size:30px;box-shadow:0 0 45px #e9c9870d}.overlay h2{font-size:34px;line-height:1.08;letter-spacing:-1.3px;font-weight:500;margin:0 0 12px}.overlay p{font-size:15px;color:#b5c0c3;line-height:1.65;margin:0 0 20px}.primary{border:0;border-radius:9px;background:var(--gold);color:#2c2718;font-size:15px;font-weight:700;min-height:47px;padding:12px 23px;min-width:160px}.primary:hover{background:#f4d99e}.secondary{display:block;background:none;border:0;color:#c0c9cb;font-size:13px;padding:12px;margin:5px auto 0}.board-footer{display:flex;justify-content:space-between;gap:10px;padding:12px 5px 0;color:#839096;font-size:12px}.board-footer span:last-child{color:#c3b994}
+    @media(max-width:760px){.page{padding:0 18px}.topbar{min-height:64px}.top-note{font-size:12px}.layout{display:flex;flex-direction:column;width:min(560px,100%);gap:14px;padding:8px 0 18px}.sidebar{display:grid;grid-template-columns:1fr auto;width:100%;gap:10px;align-items:center}.heading .eyebrow,.tagline,.hint{display:none}h1{font-size:29px;letter-spacing:-1.3px;margin:0;line-height:1}h1 span{display:inline}.scores{width:auto;gap:7px}.score-box{padding:8px 10px}.score-value{font-size:20px}.score-label{font-size:10px}.lives-box{grid-column:1;grid-row:2;padding:8px 10px}.toolbar{grid-column:2;grid-row:2;justify-content:flex-end}.board-column{width:min(100%,calc(100dvh - 250px))}.board{border-radius:16px}.board-footer{font-size:11px;padding-top:8px}.overlay h2{font-size:29px}.overlay p{font-size:14px;margin-bottom:16px}.symbol{width:54px;height:54px;font-size:25px;margin-bottom:13px}.primary{min-height:43px;padding:10px 19px}}
+    @media(max-width:420px){.page{padding:0 12px}.topbar{min-height:58px}.home{font-size:12px;padding:8px 11px}.top-note{font-size:11px}.layout{gap:10px}.board-column{width:min(100%,calc(100dvh - 235px))}.board-footer{font-size:10px}.tool{padding:8px 10px;font-size:12px}}
+    @media(max-height:560px) and (min-aspect-ratio:1/1){.page{padding:0 18px}.topbar{min-height:48px}.top-note{display:none}.layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:24px;width:min(100%,1000px);padding:0 0 12px}.sidebar{gap:11px}.heading .eyebrow,.tagline,.hint{display:none}h1{font-size:30px;letter-spacing:-1.5px;margin:0}h1 span{display:inline}.board-column{width:min(calc(100dvh - 75px),calc(100vw - 250px))}.board-footer{display:none}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+  <script src="../../vendor/phaser.min.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="home" href="../../index.html" aria-label="Към всички игри"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Всички игри</a>
+      <span class="top-note">✦ Контакт с извънземни — почти сигурен.</span>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Резултат и управление">
+        <div class="heading"><div class="eyebrow">НОЩЕН ПАТРУЛ</div><h1>UFO <span>Patrol.</span></h1><p class="tagline">Космосът е пълен с изненади. Не всички са приятелски настроени.</p></div>
+        <div class="scores">
+          <div class="score-box"><span class="score-label">Точки</span><strong id="score" class="score-value">0</strong></div>
+          <div class="score-box"><span class="score-label">Рекорд</span><strong id="best" class="score-value score-best">0</strong></div>
+        </div>
+        <div class="lives-box"><span>Време <strong id="timer" class="score-value">60</strong></span><span id="lives" aria-label="3 живота">♥ ♥ ♥</span></div>
+        <div class="toolbar"><button id="pause" class="tool" type="button" disabled>Пауза</button><button id="restart" class="tool" type="button">Отначало</button></div>
+        <div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> или стрелките — пилотиране<br><kbd>Space</kbd> / <kbd>Esc</kbd> — пауза<br>Събирай искри и избягвай астероидите.</div>
+      </aside>
+      <section class="board-column" aria-label="UFO Patrol">
+        <div id="board" class="board" tabindex="0" aria-label="Игрално поле. Пилотирай със стрелките, W A S D или с мишка и допир.">
+          <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+            <div class="overlay-card">
+              <div id="symbol" class="symbol" aria-hidden="true">✦</div>
+              <h2 id="overlay-title">Патрулът започва.</h2>
+              <p id="overlay-description">Пилотирай чинията, събирай звездни искри и оцелей 60 секунди. Три удара — и се връщаш в хангара.</p>
+              <button id="primary" class="primary" type="button">Да излитаме</button>
+              <button id="secondary" class="secondary" type="button">Как се играе</button>
+            </div>
+          </div>
+        </div>
+        <div class="board-footer"><span>Събери искри. Избягвай камъните.</span><span>✦ +10 точки за всяка искра</span></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./ufo.js"></script>
+</body>
+</html>
