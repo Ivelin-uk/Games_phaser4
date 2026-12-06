@@ -106,11 +106,12 @@ function App() {
               <span>{visibleGames.length} {visibleGames.length === 1 ? 'игра' : 'игри'}</span>
             </div>
             <div className="filters" role="group" aria-label="Филтър по категория">
+              <span className="filters-label">Категория:</span>
               {[
                 ['all', 'Всички'], ['platform', 'Платформена'], ['snake', 'Змия'],
                 ['breaker', 'Разбиване'], ['patrol', 'Патрул'], ['strategy', 'Стратегия'], ['cleanup', 'Почистване']
               ].map(([key, label]) => (
-                <button key={key} className={filter === key ? 'active' : ''} type="button" onClick={() => setFilter(key)}>{label}</button>
+                <button key={key} className={filter === key ? 'active' : ''} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>
               ))}
             </div>
           </div>
@@ -133,6 +134,11 @@ function App() {
           </div>
         </section>
       </main>
+
+      <footer className="footer">
+        <div><strong>playroom<span>.</span></strong><p>Твоята малка аркада в браузъра.</p></div>
+        <a href="#collection">Към игрите ↑</a>
+      </footer>
 
       {authOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={event => {
