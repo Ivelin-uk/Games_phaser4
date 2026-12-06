@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import forestPreview from '../../dist/previews/forest.svg';
+import snakePreview from '../../dist/previews/snake.svg';
+import breakoutPreview from '../../dist/previews/breakout.svg';
+import ufoPreview from '../../dist/previews/ufo.svg';
+import chessPreview from '../../dist/previews/chess.svg';
+import tidyPreview from '../../dist/previews/tidy.svg';
 import './styles.css';
 
 type Account = { username: string } | null;
@@ -12,15 +18,16 @@ type Game = {
   meta: string;
   href: string;
   accent: string;
+  preview: string;
 };
 
 const games: Game[] = [
-  { title: 'Moss & Spark', category: 'Платформена', categoryKey: 'platform', description: 'Една малка искра в тъмната гора.', meta: '3 нива', href: '/games/moss-and-spark/', accent: '#a8e7c7' },
-  { title: 'Neon Snake', category: 'Змия', categoryKey: 'snake', description: 'Събирай искри и надминвай рекорда си.', meta: 'Безкрайна', href: '/games/neon-snake/', accent: '#b3d4f1' },
-  { title: 'Orbit Breaker', category: 'Разбиване', categoryKey: 'breaker', description: 'Разбий орбиталните блокове.', meta: '3 сектора', href: '/games/orbit-breaker/', accent: '#f3b4a3' },
-  { title: 'UFO Patrol', category: 'Патрул', categoryKey: 'patrol', description: 'Избягвай астероиди и събирай искри.', meta: '60 секунди', href: '/games/ufo-patrol/', accent: '#e9c987' },
-  { title: 'Playroom Chess', category: 'Стратегия', categoryKey: 'strategy', description: 'Онлайн шах с профил и приятели.', meta: '1 срещу 1', href: '/games/online-chess/', accent: '#d7c49a' },
-  { title: 'Tidy Bot', category: 'Почистване', categoryKey: 'cleanup', description: 'Почисти залата, докато часовникът тика.', meta: '60 секунди', href: '/games/tidy-bot/', accent: '#9fd6e8' }
+  { title: 'Moss & Spark', category: 'Платформена', categoryKey: 'platform', description: 'Една малка искра в тъмната гора.', meta: '3 нива', href: '/games/moss-and-spark/', accent: '#a8e7c7', preview: forestPreview },
+  { title: 'Neon Snake', category: 'Змия', categoryKey: 'snake', description: 'Събирай искри и надминвай рекорда си.', meta: 'Безкрайна', href: '/games/neon-snake/', accent: '#b3d4f1', preview: snakePreview },
+  { title: 'Orbit Breaker', category: 'Разбиване', categoryKey: 'breaker', description: 'Разбий орбиталните блокове.', meta: '3 сектора', href: '/games/orbit-breaker/', accent: '#f3b4a3', preview: breakoutPreview },
+  { title: 'UFO Patrol', category: 'Патрул', categoryKey: 'patrol', description: 'Избягвай астероиди и събирай искри.', meta: '60 секунди', href: '/games/ufo-patrol/', accent: '#e9c987', preview: ufoPreview },
+  { title: 'Playroom Chess', category: 'Стратегия', categoryKey: 'strategy', description: 'Онлайн шах с профил и приятели.', meta: '1 срещу 1', href: '/games/online-chess/', accent: '#d7c49a', preview: chessPreview },
+  { title: 'Tidy Bot', category: 'Почистване', categoryKey: 'cleanup', description: 'Почисти залата, докато часовникът тика.', meta: '60 секунди', href: '/games/tidy-bot/', accent: '#9fd6e8', preview: tidyPreview }
 ];
 
 function App() {
@@ -111,8 +118,8 @@ function App() {
           <div className="games-grid">
             {visibleGames.map(game => (
               <a className="game-card" href={game.href} key={game.title} data-category={game.categoryKey}>
-                <div className="game-art" style={{ '--accent': game.accent } as React.CSSProperties}>
-                  <span className="game-symbol">◆</span>
+                <div className="game-art">
+                  <img src={game.preview} alt="" />
                   <span className="art-tag">{game.category}</span>
                 </div>
                 <div className="card-content">

@@ -67,20 +67,13 @@ class TidyBotScene extends Phaser.Scene {
     });
 
     this.input.on('pointerdown', pointer => {
-      this.pointerType = pointer.pointerType;
       this.pointerActive = true;
       this.setTarget(pointer);
     });
     this.input.on('pointermove', pointer => {
-      if (pointer.pointerType === 'mouse' || pointer.isDown) {
-        this.pointerType = pointer.pointerType;
-        this.pointerActive = true;
-        this.setTarget(pointer);
-      }
+      if (pointer.isDown) this.setTarget(pointer);
     });
-    this.input.on('pointerup', () => {
-      if (this.pointerType !== 'mouse') this.pointerActive = false;
-    });
+    this.input.on('pointerup', () => { this.pointerActive = false; });
     this.input.on('pointerupoutside', () => { this.pointerActive = false; });
     this.scale.on('resize', () => this.drawBackdrop());
     this.input.keyboard.on('keydown-ESC', () => this.togglePause());
@@ -88,7 +81,7 @@ class TidyBotScene extends Phaser.Scene {
       if (event.repeat) return;
       if (this.mode === 'playing') this.pauseGame();
       else if (this.mode === 'paused') this.resumeGame();
-      else if (this.mode === 'ready' || this.mode === 'over') this.startRun();
+      else this.startRun();
     });
     window.addEventListener('blur', () => {
       if (this.mode === 'playing') this.pauseGame();
@@ -102,7 +95,6 @@ class TidyBotScene extends Phaser.Scene {
   resetState() {
     this.player = { x: WIDTH / 2, y: HEIGHT / 2 };
     this.target = { ...this.player };
-    this.pointerType = 'mouse';
     this.pointerActive = false;
     this.trash = [];
     this.spills = [];
@@ -165,7 +157,7 @@ class TidyBotScene extends Phaser.Scene {
 
   showGuide() {
     this.mode = 'guide';
-    showOverlay('Как се играе.', 'Управлявай робота с W A S D или стрелките. На телефон плъзгай пръст по полето. Събирай боклука — бутилките носят най-много точки. Бързите събирания правят серия и умножават точките. Разливите забавят движението, докато си в тях. Имаш 60 секунди.', 'Ясно, почистваме', 'Назад');
+    showOverlay('Как се играе.', 'Управлявай робота с W A S D или стрелките, или задръж и плъзгай с мишката или пръста си по полето. Събирай боклука — бутилките носят най-много точки. Бързите събирания правят серия и умножават точките. Разливите забавят движението, докато си в тях. Имаш 60 секунди.', 'Ясно, почистваме', 'Назад');
   }
 
   finish() {
