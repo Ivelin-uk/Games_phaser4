@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { LEVELS } from '../dist/games/moss-and-spark/levels.js';
+import { cleanNearbySpots, moveCleaner } from '../dist/games/tidy-bot/tidy-logic.js';
 
 // Exercise the real, pinned Phaser 4.2.1 Group implementation without needing
 // WebGL or a browser. Only its unused sprite factory and action helpers are
@@ -88,3 +89,15 @@ const pausedTime = state.elapsed;
 forest.update(1048, 16);
 assert.equal(state.elapsed, pausedTime, 'Paused frames must not advance the run clock.');
 console.log('PASS: first playing frame, Phaser 4 enemy patrol, player movement/jump, pause guard.');
+
+const shelves = [{ x: 0, z: 0, width: 1.6, depth: 1.4 }];
+const blockedMove = moveCleaner({ x: -1.3, z: 0 }, { x: 1, z: 0 }, .2, shelves);
+assert.equal(blockedMove.x, -1.3, 'Shelves must block the cleaning machine.');
+const openFloorMove = moveCleaner({ x: 8, z: 8 }, { x: 1, z: 0 }, .2, []);
+assert(openFloorMove.x > 8, 'The cleaner must be able to move across the expanded open floor.');
+const spots = [{ x: 0, z: 0, cleaned: false }, { x: 2, z: 0, cleaned: false }];
+assert.equal(cleanNearbySpots({ x: 0, z: 0 }, spots), 1, 'Driving over a dirty spot must clean it.');
+assert.equal(spots[0].cleaned, true);
+assert.equal(spots[1].cleaned, false);
+assert.equal(cleanNearbySpots({ x: 0, z: 0 }, spots), 0, 'A cleaned spot must not pay twice.');
+console.log('PASS: 3D cleaner movement, shelf collision, and one-time spot cleaning.');

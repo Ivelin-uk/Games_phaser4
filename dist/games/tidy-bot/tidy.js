@@ -1,24 +1,36 @@
+import { cleanNearbySpots, moveCleaner } from './tidy-logic.js';
+
 const $ = id => document.getElementById(id);
-const WIDTH = 760;
-const HEIGHT = 560;
 const RUN_SECONDS = 60;
-const MARGIN = 34;
-const PLAYER_SPEED = 250;
-const SPILL_SLOW = .45;
-const PICKUP_RADIUS = 30;
-const STREAK_WINDOW = 3;
-const MAX_TRASH = 14;
-const MAX_SPILLS = 4;
-const TRASH_POINTS = { bottle: 15, can: 10, paper: 5, leaf: 5 };
-const TRASH_KINDS = Object.keys(TRASH_POINTS);
+const SHOP_SIZE = 24;
+let resizeScene = () => {};
+
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (error) {
+    console.error('Could not toggle fullscreen mode.', error);
+    $('announcement').textContent = 'Целият екран не е достъпен в този браузър.';
+  }
+}
+
+$('fullscreen').addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', () => {
+  const active = Boolean(document.fullscreenElement);
+  document.documentElement.classList.toggle('fullscreen-active', active);
+  $('fullscreen').textContent = active ? 'Изход от цял екран' : 'Цял екран';
+  resizeScene();
+});
+window.addEventListener('keydown', event => {
+  if (event.code === 'KeyF' && !event.repeat) toggleFullscreen();
+});
 
 let best = 0;
 try {
   best = Math.max(0, Number(localStorage.getItem('tidy-bot-best')) || 0);
 } catch {}
 $('best').textContent = String(best);
-
-let sceneRef;
 
 function showOverlay(title, description, primary, secondary = '') {
   $('overlay-title').textContent = title;
@@ -34,13 +46,6 @@ function hideOverlay() {
   $('board').focus({ preventScroll: true });
 }
 
-function updateHud(scene) {
-  $('score').textContent = String(scene.score);
-  $('best').textContent = String(Math.max(best, scene.score));
-  $('timer').textContent = String(Math.ceil(Math.max(0, scene.timeLeft)));
-  $('streak-label').textContent = `Серия: ${scene.streak}`;
-}
-
 function saveBest(score) {
   if (score <= best) return;
   best = score;
@@ -49,319 +54,360 @@ function saveBest(score) {
   } catch {}
 }
 
-class TidyBotScene extends Phaser.Scene {
-  constructor() {
-    super('TidyBot');
-  }
-
-  create() {
-    sceneRef = this;
-    this.mode = 'ready';
-    this.backdrop = this.add.graphics();
-    this.art = this.add.graphics();
-    this.drawBackdrop();
-    this.resetState();
-    this.keys = this.input.keyboard.addKeys({
-      left: 'LEFT', right: 'RIGHT', up: 'UP', down: 'DOWN',
-      a: 'A', d: 'D', w: 'W', s: 'S', pause: 'ESC', space: 'SPACE'
-    });
-
-    this.input.on('pointerdown', pointer => {
-      this.pointerActive = true;
-      this.setTarget(pointer);
-    });
-    this.input.on('pointermove', pointer => {
-      if (pointer.isDown) this.setTarget(pointer);
-    });
-    this.input.on('pointerup', () => { this.pointerActive = false; });
-    this.input.on('pointerupoutside', () => { this.pointerActive = false; });
-    this.scale.on('resize', () => this.drawBackdrop());
-    this.input.keyboard.on('keydown-ESC', () => this.togglePause());
-    this.input.keyboard.on('keydown-SPACE', event => {
-      if (event.repeat) return;
-      if (this.mode === 'playing') this.pauseGame();
-      else if (this.mode === 'paused') this.resumeGame();
-      else this.startRun();
-    });
-    window.addEventListener('blur', () => {
-      if (this.mode === 'playing') this.pauseGame();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.mode === 'playing') this.pauseGame();
-    });
-    updateHud(this);
-  }
-
-  resetState() {
-    this.player = { x: WIDTH / 2, y: HEIGHT / 2 };
-    this.target = { ...this.player };
-    this.pointerActive = false;
-    this.trash = [];
-    this.spills = [];
-    this.particles = [];
-    this.score = 0;
-    this.picked = 0;
-    this.streak = 0;
-    this.lastPickupAt = -Infinity;
-    this.timeLeft = RUN_SECONDS;
-    this.elapsed = 0;
-    this.trashClock = .6;
-    this.spillClock = 4;
-  }
-
-  drawBackdrop() {
-    const g = this.backdrop;
-    g.clear();
-    g.fillStyle(0x0d1620, 1).fillRect(0, 0, WIDTH, HEIGHT);
-    for (let x = 0; x < WIDTH; x += 80) {
-      for (let y = 0; y < HEIGHT; y += 80) g.lineStyle(1, 0x1d3540, .5).strokeRect(x, y, 80, 80);
-    }
-    g.fillStyle(0x1b3b45, .45).fillRoundedRect(260, 200, 240, 160, 18);
-    g.lineStyle(2, 0x6fb3c7, .2).strokeRoundedRect(260, 200, 240, 160, 18);
-  }
-
-  setTarget(pointer) {
-    this.target.x = Phaser.Math.Clamp(pointer.x, MARGIN, WIDTH - MARGIN);
-    this.target.y = Phaser.Math.Clamp(pointer.y, MARGIN, HEIGHT - MARGIN);
-  }
-
-  startRun() {
-    this.resetState();
-    this.mode = 'playing';
-    for (let i = 0; i < 6; i++) this.spawnTrash();
-    $('pause').disabled = false;
-    $('pause').textContent = 'Пауза';
-    updateHud(this);
-    hideOverlay();
-  }
-
-  pauseGame() {
-    if (this.mode !== 'playing') return;
-    this.mode = 'paused';
-    this.pointerActive = false;
-    $('pause').textContent = 'Продължи';
-    showOverlay('Почивка за метлата.', 'Залата ще те чака. Готов ли си да продължиш?', 'Продължи', 'Нова смяна');
-  }
-
-  resumeGame() {
-    if (this.mode !== 'paused') return;
-    this.mode = 'playing';
-    $('pause').textContent = 'Пауза';
-    hideOverlay();
-  }
-
-  togglePause() {
-    if (this.mode === 'playing') this.pauseGame();
-    else if (this.mode === 'paused') this.resumeGame();
-  }
-
-  showGuide() {
-    this.mode = 'guide';
-    showOverlay('Как се играе.', 'Управлявай робота с W A S D или стрелките, или задръж и плъзгай с мишката или пръста си по полето. Събирай боклука — бутилките носят най-много точки. Бързите събирания правят серия и умножават точките. Разливите забавят движението, докато си в тях. Имаш 60 секунди.', 'Ясно, почистваме', 'Назад');
-  }
-
-  finish() {
-    this.mode = 'over';
-    this.pointerActive = false;
-    saveBest(this.score);
-    updateHud(this);
-    $('pause').disabled = true;
-    showOverlay('Залата блести!', `Събра ${this.picked} предмета и ${this.score} точки. Ново почистване?`, 'Нова смяна');
-    $('primary').focus({ preventScroll: true });
-  }
-
-  spawnTrash() {
-    if (this.trash.length >= MAX_TRASH) return;
-    this.trash.push({
-      x: MARGIN + Math.random() * (WIDTH - 2 * MARGIN),
-      y: 60 + Math.random() * (HEIGHT - 110),
-      kind: TRASH_KINDS[Math.floor(Math.random() * TRASH_KINDS.length)],
-      scale: .9 + Math.random() * .4
-    });
-  }
-
-  spawnSpill() {
-    if (this.spills.length >= MAX_SPILLS) return;
-    this.spills.push({
-      x: 60 + Math.random() * (WIDTH - 120),
-      y: 70 + Math.random() * (HEIGHT - 120),
-      r: 34 + Math.random() * 14,
-      life: 8
-    });
-  }
-
-  burst(x, y, color, count = 10) {
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 35 + Math.random() * 125;
-      this.particles.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        color,
-        life: .45,
-        maxLife: .45
-      });
-    }
-  }
-
-  update(time, delta) {
-    const dt = Math.min(delta / 1000, .05);
-    if (this.mode === 'playing') this.updateRun(dt);
-    this.updateParticles(dt);
-    this.draw();
-  }
-
-  updateRun(dt) {
-    this.elapsed += dt;
-    this.timeLeft = Math.max(0, RUN_SECONDS - this.elapsed);
-    if (this.timeLeft <= 0) {
-      this.finish();
-      return;
-    }
-
-    const horizontal = Number(this.keys.right.isDown || this.keys.d.isDown) - Number(this.keys.left.isDown || this.keys.a.isDown);
-    const vertical = Number(this.keys.down.isDown || this.keys.s.isDown) - Number(this.keys.up.isDown || this.keys.w.isDown);
-    const slowed = this.spills.some(spill => Math.hypot(spill.x - this.player.x, spill.y - this.player.y) < spill.r);
-    const slowFactor = slowed ? SPILL_SLOW : 1;
-    if (horizontal || vertical) {
-      const length = Math.hypot(horizontal, vertical);
-      this.player.x += horizontal / length * PLAYER_SPEED * slowFactor * dt;
-      this.player.y += vertical / length * PLAYER_SPEED * slowFactor * dt;
-    } else if (this.pointerActive) {
-      const easing = Math.min(1, dt * 9) * slowFactor;
-      this.player.x += (this.target.x - this.player.x) * easing;
-      this.player.y += (this.target.y - this.player.y) * easing;
-    }
-    this.player.x = Phaser.Math.Clamp(this.player.x, MARGIN, WIDTH - MARGIN);
-    this.player.y = Phaser.Math.Clamp(this.player.y, MARGIN, HEIGHT - MARGIN);
-
-    this.trashClock += dt;
-    const trashDelay = Math.max(.45, .9 - this.elapsed * .006);
-    while (this.trashClock >= trashDelay) {
-      this.trashClock -= trashDelay;
-      this.spawnTrash();
-    }
-    this.spillClock += dt;
-    if (this.spillClock >= 6) {
-      this.spillClock = 0;
-      this.spawnSpill();
-    }
-
-    for (let i = this.spills.length - 1; i >= 0; i--) {
-      this.spills[i].life -= dt;
-      if (this.spills[i].life <= 0) this.spills.splice(i, 1);
-    }
-
-    for (let i = this.trash.length - 1; i >= 0; i--) {
-      const item = this.trash[i];
-      if (Math.hypot(item.x - this.player.x, item.y - this.player.y) >= PICKUP_RADIUS) continue;
-      this.trash.splice(i, 1);
-      this.streak = this.elapsed - this.lastPickupAt <= STREAK_WINDOW ? this.streak + 1 : 1;
-      this.lastPickupAt = this.elapsed;
-      this.picked++;
-      this.score += TRASH_POINTS[item.kind] * (1 + Math.floor(this.streak / 5));
-      saveBest(this.score);
-      this.burst(item.x, item.y, 0x9fd6e8, 9);
-    }
-    if (this.streak > 0 && this.elapsed - this.lastPickupAt > STREAK_WINDOW) this.streak = 0;
-    updateHud(this);
-  }
-
-  updateParticles(dt) {
-    for (const particle of this.particles) {
-      particle.x += particle.vx * dt;
-      particle.y += particle.vy * dt;
-      particle.life -= dt;
-    }
-    this.particles = this.particles.filter(particle => particle.life > 0);
-  }
-
-  draw() {
-    const g = this.art;
-    g.clear();
-    for (const spill of this.spills) {
-      const fade = Math.min(1, spill.life / 1.5);
-      g.fillStyle(0x3e8fb0, .32 * fade).fillEllipse(spill.x, spill.y, spill.r * 2, spill.r * 1.5);
-      g.fillStyle(0x6cc4e2, .45 * fade).fillEllipse(spill.x - 4, spill.y - 3, spill.r * 1.2, spill.r * .8);
-    }
-    for (const item of this.trash) this.drawTrash(g, item);
-    for (const particle of this.particles) {
-      g.fillStyle(particle.color, particle.life / particle.maxLife).fillCircle(particle.x, particle.y, 2.2 * particle.life / particle.maxLife);
-    }
-    this.drawRobot(g);
-  }
-
-  drawTrash(g, { x, y, kind, scale }) {
-    if (kind === 'bottle') {
-      g.fillStyle(0x6fd0a4, .95).fillRoundedRect(x - 7 * scale, y - 12 * scale, 14 * scale, 24 * scale, 5);
-      g.fillStyle(0xdbe9e2).fillRect(x - 4 * scale, y - 17 * scale, 8 * scale, 6 * scale);
-    } else if (kind === 'can') {
-      g.fillStyle(0xc0c8d2).fillRoundedRect(x - 9 * scale, y - 11 * scale, 18 * scale, 22 * scale, 3);
-      g.fillStyle(0xe8edf3).fillEllipse(x, y - 11 * scale, 18 * scale, 5 * scale);
-      g.fillStyle(0xd65a4e).fillRect(x - 9 * scale, y - 2 * scale, 18 * scale, 6 * scale);
-    } else if (kind === 'paper') {
-      g.fillStyle(0xf4f1e6).fillRect(x - 10 * scale, y - 8 * scale, 20 * scale, 16 * scale);
-      g.lineStyle(1, 0xb9b3a0, .9).lineBetween(x - 6 * scale, y - 3 * scale, x + 6 * scale, y - 3 * scale);
-      g.lineBetween(x - 6 * scale, y + 2 * scale, x + 4 * scale, y + 2 * scale);
-    } else {
-      g.fillStyle(0x7fbf6a).fillEllipse(x, y, 22 * scale, 12 * scale);
-      g.lineStyle(1, 0x3f7a3b, .9).lineBetween(x - 9 * scale, y, x + 9 * scale, y);
-    }
-  }
-
-  drawRobot(g) {
-    const { x, y } = this.player;
-    g.fillStyle(0x9fd6e8, .08).fillEllipse(x, y + 14, 60, 22);
-    g.fillStyle(0x9fd6e8).fillRect(x - 2, y - 36, 4, 12);
-    g.fillStyle(0xf6d994).fillCircle(x, y - 37, 4);
-    g.fillStyle(0xd7f1f8).fillRoundedRect(x - 20, y - 14, 40, 30, 8);
-    g.fillStyle(0x7fb9c9).fillRect(x - 14, y + 10, 28, 5);
-    g.fillStyle(0x173e43).fillCircle(x - 7, y - 2, 3);
-    g.fillStyle(0x173e43).fillCircle(x + 7, y - 2, 3);
-  }
-}
-
-if (typeof Phaser === 'undefined') {
-  showOverlay('Няма връзка с хангара.', 'Играта не успя да се зареди. Презареди страницата, за да опиташ отново.', 'Презареди');
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+} catch (error) {
+  console.error('Three.js could not be loaded.', error);
+  showOverlay('3D сцената не се зареди.', 'Провери интернет връзката и опитай отново.', 'Презареди');
   $('primary').addEventListener('click', () => window.location.reload());
   $('secondary').classList.add('hidden');
-} else {
-  new Phaser.Game({
-    type: Phaser.AUTO,
-    parent: 'board',
-    width: WIDTH,
-    height: HEIGHT,
-    backgroundColor: '#0d1620',
-    antialias: true,
-    scene: [TidyBotScene],
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    render: { powerPreference: 'low-power' }
-  });
+}
 
-  $('primary').addEventListener('click', () => {
-    if (!sceneRef) return;
-    if (sceneRef.mode === 'paused') sceneRef.resumeGame();
-    else sceneRef.startRun();
-  });
-  $('secondary').addEventListener('click', () => {
-    if (!sceneRef) return;
-    if (sceneRef.mode === 'ready') sceneRef.showGuide();
-    else if (sceneRef.mode === 'guide') {
-      sceneRef.mode = 'ready';
-      showOverlay('Време е за почистване.', 'Събери колкото можеш боклук за една минута. Пази серията — точките растат.', 'Да почистим', 'Как се играе');
-    } else if (sceneRef.mode === 'paused') sceneRef.startRun();
-  });
-  $('pause').addEventListener('click', () => sceneRef?.togglePause());
-  $('restart').addEventListener('click', () => sceneRef?.startRun());
-  window.tidyBotState = () => sceneRef ? {
-    mode: sceneRef.mode,
-    score: sceneRef.score,
-    picked: sceneRef.picked,
-    streak: sceneRef.streak,
-    timeLeft: sceneRef.timeLeft,
-    player: { ...sceneRef.player },
-    trash: sceneRef.trash.length,
-    spills: sceneRef.spills.length
-  } : null;
+if (THREE) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  } catch (error) {
+    console.error('WebGL renderer could not be created.', error);
+    showOverlay('3D сцената не се зареди.', 'Браузърът или устройството не поддържа WebGL.', 'Презареди');
+    $('primary').addEventListener('click', () => window.location.reload());
+    $('secondary').classList.add('hidden');
+  }
+
+  if (renderer) {
+    const board = $('board');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x172326);
+    scene.fog = new THREE.Fog(0x172326, 16, 29);
+    const camera = new THREE.PerspectiveCamera(42, 760 / 560, 0.1, 60);
+    camera.position.set(0, 5, 12);
+    camera.lookAt(0, 1, 6);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(board.clientWidth, board.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    board.insertBefore(renderer.domElement, $('overlay'));
+
+    scene.add(new THREE.HemisphereLight(0xd7edda, 0x4a3530, 2.1));
+    const ceilingLight = new THREE.DirectionalLight(0xffedcf, 3.2);
+    ceilingLight.position.set(-4, 10, 5);
+    ceilingLight.castShadow = true;
+    ceilingLight.shadow.mapSize.set(1024, 1024);
+    ceilingLight.shadow.camera.left = -9;
+    ceilingLight.shadow.camera.right = 9;
+    ceilingLight.shadow.camera.top = 9;
+    ceilingLight.shadow.camera.bottom = -9;
+    ceilingLight.shadow.camera.updateProjectionMatrix();
+    scene.add(ceilingLight);
+
+    const material = (color, roughness = .82) => new THREE.MeshStandardMaterial({ color, roughness });
+    const floorMaterial = material(0x60766c);
+    const shelfMaterial = material(0x75563b);
+    const shelfEdgeMaterial = material(0xb08757);
+    const productMaterials = [0x82b68b, 0xd4a75d, 0xc36d5f, 0x8eabc0, 0xd9d3b3].map(color => material(color, .55));
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(SHOP_SIZE, SHOP_SIZE), floorMaterial);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -.02;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const addBox = (parent, size, position, boxMaterial, castShadow = true) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), boxMaterial);
+      mesh.position.set(...position);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+
+    const shelves = [];
+    for (const z of [-2.25, 1.45]) {
+      for (const x of [-3.15, 0, 3.15]) {
+        const rack = new THREE.Group();
+        rack.position.set(x, 0, z);
+        scene.add(rack);
+        for (const side of [-.72, .72]) {
+          addBox(rack, [.12, 1.45, .12], [side, .75, 0], shelfMaterial);
+        }
+        for (const y of [.22, .7, 1.18]) {
+          addBox(rack, [1.55, .1, 1.28], [0, y, 0], shelfEdgeMaterial);
+          for (let item = 0; item < 3; item++) {
+            const box = addBox(
+              rack,
+              [.34, .32 + (item % 2) * .1, .35],
+              [-.48 + item * .48, y + .25, -.04],
+              productMaterials[(item + Math.round((x + 4) * 2) + Math.round(z)) % productMaterials.length]
+            );
+            box.rotation.y = (item - 1) * .08;
+          }
+        }
+        shelves.push({ x, z, width: 1.62, depth: 1.45 });
+      }
+    }
+
+    const checkout = new THREE.Group();
+    checkout.position.set(4.25, 0, 3.05);
+    scene.add(checkout);
+    addBox(checkout, [1.45, .76, .86], [0, .4, 0], shelfMaterial);
+    addBox(checkout, [1.6, .12, .96], [0, .84, 0], shelfEdgeMaterial);
+    addBox(checkout, [.36, .34, .12], [-.3, 1.05, -.28], material(0x283b3c), false);
+    shelves.push({ x: 4.25, z: 3.05, width: 1.65, depth: 1.1 });
+
+    const cleaner = new THREE.Group();
+    scene.add(cleaner);
+    addBox(cleaner, [.78, .42, .95], [0, .43, -.08], material(0xe3ad4f));
+    addBox(cleaner, [.53, .16, .43], [0, .72, -.1], material(0xf1d37e));
+    const brush = new THREE.Group();
+    brush.position.set(0, .08, .55);
+    const brushDisc = new THREE.Mesh(new THREE.CylinderGeometry(.48, .48, .1, 16), material(0x467c70, .5));
+    brushDisc.castShadow = true;
+    brush.add(brushDisc);
+    for (let bladeIndex = 0; bladeIndex < 3; bladeIndex++) {
+      const blade = new THREE.Group();
+      blade.rotation.y = bladeIndex * Math.PI * 2 / 3;
+      addBox(blade, [.13, .045, .38], [0, .07, .22], material(0x9bd6c3, .55), false);
+      brush.add(blade);
+    }
+    cleaner.add(brush);
+    const wheelMaterial = material(0x293533);
+    for (const x of [-.43, .43]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .12, 12), wheelMaterial);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(x, .22, -.2);
+      cleaner.add(wheel);
+    }
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(.045, .055, .8, 8), material(0x566b61));
+    handle.position.set(0, 1.02, -.48);
+    handle.rotation.x = -.35;
+    cleaner.add(handle);
+    addBox(cleaner, [.5, .08, .08], [0, 1.39, -.62], material(0x374b44));
+
+    const spotPositions = [
+      [-4.7, -4.65], [-1.6, -4.6], [1.7, -4.65], [4.75, -4.6],
+      [-4.8, -.1], [-1.55, -.2], [1.55, -.1], [4.75, -.15],
+      [-4.7, 4.65], [-1.65, 4.7], [1.55, 4.65], [4.8, 4.65],
+      [-3.9, -4.55], [3.9, -4.55], [-3.9, 4.55], [3.8, 4.55],
+      [-8.5, -8.5], [-4.2, -8.5], [4.2, -8.5], [8.5, -8.5],
+      [-8.5, 0], [8.5, 0], [-8.5, 8.5], [-4.2, 8.5], [4.2, 8.5], [8.5, 8.5]
+    ];
+    const dirtMaterial = material(0x493a2b, 1);
+    const spots = spotPositions.map(([x, z], index) => {
+      const patch = new THREE.Mesh(
+        new THREE.SphereGeometry(.22 + (index % 3) * .045, 9, 6),
+        dirtMaterial
+      );
+      patch.scale.set(1.35, .22, .9);
+      patch.position.set(x, .04, z);
+      patch.rotation.y = index * .71;
+      patch.receiveShadow = true;
+      scene.add(patch);
+      return { x, z, cleaned: false, mesh: patch };
+    });
+
+    const state = {
+      mode: 'ready',
+      score: 0,
+      cleaned: 0,
+      timeLeft: RUN_SECONDS,
+      elapsed: 0,
+      player: { x: 0, z: 4.55 },
+      target: null,
+      keys: new Set(),
+      lastFrame: 0,
+    };
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function updateHud() {
+      $('score').textContent = `${state.score} лв.`;
+      $('best').textContent = `${Math.max(best, state.score)} лв.`;
+      $('timer').textContent = String(Math.ceil(Math.max(0, state.timeLeft)));
+      $('streak-label').textContent = `Почистени петна: ${state.cleaned}`;
+    }
+
+    function resetRun() {
+      state.score = 0;
+      state.cleaned = 0;
+      state.elapsed = 0;
+      state.timeLeft = RUN_SECONDS;
+      state.player = { x: 0, z: 4.55 };
+      state.target = null;
+      for (const spot of spots) {
+        spot.cleaned = false;
+        spot.mesh.visible = true;
+      }
+      cleaner.position.set(state.player.x, 0, state.player.z);
+      cleaner.rotation.y = Math.PI;
+      updateHud();
+    }
+
+    function startRun() {
+      resetRun();
+      state.mode = 'playing';
+      $('pause').disabled = false;
+      $('pause').textContent = 'Пауза';
+      hideOverlay();
+    }
+
+    function pauseGame() {
+      if (state.mode !== 'playing') return;
+      state.mode = 'paused';
+      state.target = null;
+      $('pause').textContent = 'Продължи';
+      showOverlay('Кратка почивка.', 'Магазинът ще те чака. Продължаваме ли?', 'Продължи', 'Нова смяна');
+    }
+
+    function resumeGame() {
+      if (state.mode !== 'paused') return;
+      state.mode = 'playing';
+      $('pause').textContent = 'Пауза';
+      hideOverlay();
+    }
+
+    function finishRun() {
+      state.mode = 'over';
+      state.target = null;
+      saveBest(state.score);
+      updateHud();
+      $('pause').disabled = true;
+      showOverlay('Смяната приключи.', `Почисти ${state.cleaned} петна и спечели ${state.score} лв.`, 'Нова смяна');
+    }
+
+    function togglePause() {
+      if (state.mode === 'playing') pauseGame();
+      else if (state.mode === 'paused') resumeGame();
+    }
+
+    function setTarget(event) {
+      const bounds = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+      pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.intersectObject(floor, false)[0];
+      if (hit && state.mode === 'playing') state.target = { x: hit.point.x, z: hit.point.z };
+    }
+
+    function updateRun(delta) {
+      state.elapsed += delta;
+      state.timeLeft = Math.max(0, RUN_SECONDS - state.elapsed);
+      if (state.timeLeft <= 0) {
+        finishRun();
+        return;
+      }
+
+      const direction = {
+        x: Number(state.keys.has('ArrowRight') || state.keys.has('KeyD')) - Number(state.keys.has('ArrowLeft') || state.keys.has('KeyA')),
+        z: Number(state.keys.has('ArrowDown') || state.keys.has('KeyS')) - Number(state.keys.has('ArrowUp') || state.keys.has('KeyW')),
+      };
+      if (!direction.x && !direction.z && state.target) {
+        const dx = state.target.x - state.player.x;
+        const dz = state.target.z - state.player.z;
+        if (Math.hypot(dx, dz) < .18) state.target = null;
+        else {
+          direction.x = dx;
+          direction.z = dz;
+        }
+      }
+
+      state.player = moveCleaner(state.player, direction, delta, shelves);
+      cleaner.position.set(state.player.x, 0, state.player.z);
+      if (direction.x || direction.z) cleaner.rotation.y = Math.atan2(direction.x, direction.z);
+
+      const newlyCleaned = cleanNearbySpots(state.player, spots);
+      if (newlyCleaned) {
+        state.cleaned += newlyCleaned;
+        state.score += newlyCleaned * 2;
+        saveBest(state.score);
+        for (const spot of spots) {
+          if (spot.cleaned) spot.mesh.visible = false;
+        }
+      }
+      updateHud();
+    }
+
+    function resize() {
+      const width = board.clientWidth;
+      const height = board.clientHeight;
+      if (!width || !height) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+    resizeScene = resize;
+
+    function updateCamera(delta) {
+      const desiredPosition = new THREE.Vector3(
+        cleaner.position.x,
+        cleaner.position.y + 7,
+        cleaner.position.z + 9
+      );
+      camera.position.lerp(desiredPosition, 1 - Math.exp(-delta * 5));
+      camera.lookAt(
+        cleaner.position.x,
+        cleaner.position.y + .7,
+        cleaner.position.z - 2
+      );
+    }
+
+    function animate(timestamp) {
+      const delta = state.lastFrame ? Math.min((timestamp - state.lastFrame) / 1000, .05) : 0;
+      state.lastFrame = timestamp;
+      if (state.mode === 'playing') updateRun(delta);
+      brush.rotation.y += delta * (state.mode === 'playing' ? 12 : 2);
+      updateCamera(delta);
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    $('primary').addEventListener('click', () => {
+      if (state.mode === 'paused') resumeGame();
+      else startRun();
+    });
+    $('secondary').addEventListener('click', () => {
+      if (state.mode === 'ready') {
+        state.mode = 'guide';
+        showOverlay('Как се играе.', 'Движи машината с WASD или стрелките. Натисни или докосни пода, за да зададеш посока. Премини с четката над петната — всяко носи 2 лв. Имаш 60 секунди.', 'Ясно, започваме', 'Назад');
+      } else if (state.mode === 'guide') {
+        state.mode = 'ready';
+        showOverlay('Време е за почистване.', 'Почиствай малкия супермаркет преди края на смяната.', 'Да започнем', 'Как се играе');
+      } else if (state.mode === 'paused') startRun();
+    });
+    $('pause').addEventListener('click', togglePause);
+    $('restart').addEventListener('click', startRun);
+    renderer.domElement.addEventListener('pointerdown', setTarget);
+    renderer.domElement.addEventListener('pointermove', event => {
+      if (event.buttons) setTarget(event);
+    });
+    window.addEventListener('keydown', event => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) event.preventDefault();
+      if (event.repeat && ['Escape', 'Space'].includes(event.code)) return;
+      state.keys.add(event.code);
+      if (event.code === 'Escape' || event.code === 'Space') togglePause();
+    });
+    window.addEventListener('keyup', event => state.keys.delete(event.code));
+    window.addEventListener('blur', () => {
+      state.keys.clear();
+      if (state.mode === 'playing') pauseGame();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.mode === 'playing') pauseGame();
+    });
+    window.addEventListener('resize', resize);
+    new ResizeObserver(resize).observe(board);
+    updateHud();
+    requestAnimationFrame(animate);
+    window.nightShiftState = () => ({
+      mode: state.mode,
+      score: state.score,
+      cleaned: state.cleaned,
+      timeLeft: state.timeLeft,
+      player: { ...state.player },
+      dirt: spots.length,
+    });
+  }
 }

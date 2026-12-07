@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1118">
-  <meta name="description" content="Tidy Bot — почисти залата за една минута. Събирай боклука, избягвай разливите и вземи рекорд. Играта е за един играч.">
-  <title>Tidy Bot · Почистване</title>
+  <meta name="description" content="Night Shift — управлявай почистващата машина в малък 3D супермаркет.">
+  <title>Night Shift · Почистване</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
@@ -18,24 +18,32 @@
     @media(pointer:coarse){.keyboard-only{display:none}.sidebar{gap:20px}.hint{display:none}}
     @media(max-width:760px){.page{padding:0 18px}.topbar{min-height:64px}.layout{display:flex;flex-direction:column;width:min(520px,100%);gap:17px;padding-bottom:12px;margin:auto}.sidebar{display:grid;grid-template-columns:1fr auto;width:100%;gap:12px;align-items:center}.eyebrow,.tagline,.hint{display:none}h1{font-size:29px;letter-spacing:-1.3px;margin:0;line-height:1}h1 span{display:inline}.scores{gap:22px}.score-value{font-size:25px}.score-label{font-size:14px;margin-bottom:3px}.toolbar{grid-row:2;grid-column:1}.board-column{width:min(100%,calc(100dvh - 270px))}.board{border-radius:17px}.board-footer{padding-top:10px;font-size:14px}.overlay{padding:18px}.overlay h2{font-size:30px}.overlay p{font-size:14px;margin-bottom:17px}.symbol{width:54px;height:54px;font-size:26px;margin-bottom:15px}.primary{min-height:45px;padding:11px 22px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    html.fullscreen-active,html.fullscreen-active body{width:100%;height:100%;overflow:hidden}
+    html.fullscreen-active .page{height:100dvh;padding:18px 24px}
+    html.fullscreen-active .topbar{display:none}
+    html.fullscreen-active .layout{width:100%;height:100%;min-height:0;grid-template-columns:220px minmax(0,1fr);align-items:stretch;gap:24px;padding:0;margin:0 auto}
+    html.fullscreen-active .sidebar{justify-content:center}
+    html.fullscreen-active .board-column{width:100%;height:100%;display:flex;flex-direction:column}
+    html.fullscreen-active .board{height:100%;min-height:0;flex:1;aspect-ratio:auto}
+    html.fullscreen-active .board-footer{padding-top:9px}
+    @media(max-width:760px){html.fullscreen-active .page{padding:10px}html.fullscreen-active .layout{display:flex;flex-direction:column;gap:10px}html.fullscreen-active .sidebar{display:grid;grid-template-columns:1fr auto;width:100%;gap:8px;align-items:center}html.fullscreen-active .board-column{width:100%;flex:1;min-height:0}html.fullscreen-active .board{width:100%;height:100%;min-height:0}}
   </style>
-  <script src="../../vendor/phaser.min.js"></script>
 </head>
 <body>
   <main class="page">
     <header class="topbar"><a class="home" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Всички игри</a><div class="top-note"><span>✦</span> Игра за един играч</div></header>
     <div class="layout">
       <aside class="sidebar" aria-label="Резултат и управление">
-        <div class="heading"><div class="eyebrow">ЧИСТА ЗАЛА ЗА ЕДНА МИНУТА</div><h1>Tidy <span>Bot.</span></h1><p class="tagline">Събирай боклука.<br>Заобикаляй разливите.</p></div>
-        <div class="scores"><div><span class="score-label">Точки</span><strong id="score" class="score-value">0</strong></div><div><span class="score-label">Време</span><strong id="timer" class="score-value">60</strong></div><div class="best"><span class="score-label">Рекорд</span><strong id="best" class="score-value">0</strong></div></div>
-        <div class="toolbar"><button id="pause" class="tool" disabled>Пауза</button><button id="restart" class="tool">Отначало</button></div>
-        <div class="hint keyboard-only"><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> или стрелките<br><strong>за движение</strong></p><p><kbd>Space</kbd> / <kbd>Esc</kbd> пауза</p>Серия от бързи събирания умножава точките.<br>Разливите забавят робота.</div>
+        <div class="heading"><div class="eyebrow">НОЩНА СМЯНА · СУПЕРМАРКЕТ</div><h1>Night <span>Shift.</span></h1><p class="tagline">Почисти пода.<br>Спечели за свършената работа.</p></div>
+        <div class="scores"><div><span class="score-label">Заработено</span><strong id="score" class="score-value">0</strong></div><div><span class="score-label">Време</span><strong id="timer" class="score-value">60</strong></div><div class="best"><span class="score-label">Рекорд</span><strong id="best" class="score-value">0</strong></div></div>
+        <div class="toolbar"><button id="pause" class="tool" disabled>Пауза</button><button id="restart" class="tool">Отначало</button><button id="fullscreen" class="tool" type="button">Цял екран</button></div>
+        <div class="hint keyboard-only"><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> или стрелките<br><strong>за управление</strong></p><p><kbd>Space</kbd> / <kbd>Esc</kbd> пауза · <kbd>F</kbd> цял екран</p>Щракни или докосни пода, за да зададеш посока.<br>Почистеното петно носи 2 лв.</div>
       </aside>
-      <section class="board-column" aria-label="Tidy Bot">
-        <div id="board" class="board" tabindex="0" aria-label="Игрално поле. Управлявай със стрелките или W A S D, или плъзгай с мишка или пръст.">
-          <div id="overlay" class="overlay"><div class="overlay-card"><div id="symbol" class="symbol" aria-hidden="true">✦</div><h2 id="overlay-title">Време е за почистване.</h2><p id="overlay-description">Събери колкото можеш боклук за една минута.<br>Пази серията — точките растат.</p><button id="primary" class="primary" type="button">Да почистим</button><button id="secondary" class="secondary" type="button">Как се играе</button></div></div>
+      <section class="board-column" aria-label="Night Shift">
+        <div id="board" class="board" tabindex="0" aria-label="3D супермаркет. Управлявай машината със стрелките или W A S D, или докосни пода, за да зададеш посока.">
+          <div id="overlay" class="overlay"><div class="overlay-card"><div id="symbol" class="symbol" aria-hidden="true">✦</div><h2 id="overlay-title">Време е за почистване.</h2><p id="overlay-description">Почиствай пода за една минута.<br>Всяко петно носи 2 лв.</p><button id="primary" class="primary" type="button">Да започнем</button><button id="secondary" class="secondary" type="button">Как се играе</button></div></div>
         </div>
-        <div class="board-footer"><span id="streak-label">Серия: 0</span><span>✦ До 15 точки за предмет</span></div>
+        <div class="board-footer"><span id="streak-label">Почистени петна: 0</span><span>✦ 2 лв. за всяко петно</span></div>
       </section>
     </div>
     <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>

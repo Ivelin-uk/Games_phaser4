@@ -27,7 +27,7 @@ const games: Game[] = [
   { title: 'Orbit Breaker', category: 'Разбиване', categoryKey: 'breaker', description: 'Разбий орбиталните блокове.', meta: '3 сектора', href: '/games/orbit-breaker/', accent: '#f3b4a3', preview: breakoutPreview },
   { title: 'UFO Patrol', category: 'Патрул', categoryKey: 'patrol', description: 'Избягвай астероиди и събирай искри.', meta: '60 секунди', href: '/games/ufo-patrol/', accent: '#e9c987', preview: ufoPreview },
   { title: 'Playroom Chess', category: 'Стратегия', categoryKey: 'strategy', description: 'Онлайн шах с профил и приятели.', meta: '1 срещу 1', href: '/games/online-chess/', accent: '#d7c49a', preview: chessPreview },
-  { title: 'Tidy Bot', category: 'Почистване', categoryKey: 'cleanup', description: 'Почисти залата, докато часовникът тика.', meta: '60 секунди', href: '/games/tidy-bot/', accent: '#9fd6e8', preview: tidyPreview }
+  { title: 'Night Shift', category: 'Почистване', categoryKey: 'cleanup', description: 'Почисти супермаркета с професионална машина.', meta: '60 секунди', href: '/games/tidy-bot/', accent: '#9fd6e8', preview: tidyPreview }
 ];
 
 function App() {
